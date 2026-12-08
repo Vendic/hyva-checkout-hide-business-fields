@@ -44,6 +44,15 @@ class HideBusinessFieldsForConsumers implements EntityFormModifierInterface
             [$this, 'clearBusinessFieldsForConsumers']
         );
 
+        // Is triggered after all fields of a request were synced, before the address is saved. A business field
+        // can arrive after the switch to the consumer type: typed just before the switch and synced later, or typed
+        // while the switch request was in flight. Keep it empty for a consumer; loading an address doesn't update.
+        $form->registerModificationListener(
+            'clearBusinessFieldsForConsumersOnUpdate',
+            'form:updated',
+            [$this, 'clearBusinessFieldsForConsumers']
+        );
+
         // Is triggered before rendering, after the form was filled with the address. The initial state
         // comes from the customer type in the checkout session, which can differ from the address that
         // is shown (e.g. a guest chose "business" and then logged in): follow the field value instead.
